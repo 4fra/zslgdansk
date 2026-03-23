@@ -1,42 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [
-`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# zslgdansk
 
-## Getting Started
+Next.js app deployed automatically to Dokku from the `master` branch.
 
-First, run the development server:
+## Requirements
+
+- Node.js 22.x
+- npm
+
+## Local development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically
-optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+- Push to `master` to trigger GitHub Actions deployment.
+- Workflow file: `.github/workflows/deploy.yml`.
+- Deployment target: Dokku app `zslgdansk`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Production disk usage runbook (Dokku)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions
-are welcome!
+The app is configured with `images.unoptimized: true` in `next.config.ts` to avoid Next image optimizer cache growth.
 
-## Deploy on Vercel
+Run these commands on the Dokku host when disk usage starts growing:
 
-The easiest way to deploy your Next.js app is to use
-the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme)
-from the creators of Next.js.
+```bash
+# Check Docker disk usage
+docker system df
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for
-more details.
+# Remove old containers/images/networks not in use
+dokku cleanup
+
+# Check app-specific storage mounts
+dokku storage:report zslgdansk
+
+# Inspect docker options (deploy and run phases)
+dokku docker-options:report zslgdansk
+```
+
+Recommended log rotation setup (run once on Dokku host):
+
+```bash
+dokku docker-options:add zslgdansk deploy "--log-opt max-size=10m"
+dokku docker-options:add zslgdansk deploy "--log-opt max-file=5"
+dokku docker-options:add zslgdansk run "--log-opt max-size=10m"
+dokku docker-options:add zslgdansk run "--log-opt max-file=5"
+dokku ps:rebuild zslgdansk
+```
+
+## Rollback
+
+If a production issue appears after merge to `master`, rollback with:
+
+```bash
+git revert <commit-sha>
+git push origin master
+```
