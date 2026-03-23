@@ -33,7 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.4",
     "eslint-config-next": "^15.5.14",
-    "eslint-plugin-storybook": "^0.11.6",
+    "eslint-plugin-storybook": "^10.3.3",
     "postcss": "^8.5.8",
     "postcss-loader": "^8.2.1",
     "postcss-preset-env": "^10.6.1",
