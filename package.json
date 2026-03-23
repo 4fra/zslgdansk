@@ -16,7 +16,7 @@
     "next": "^15.5.14",
     "react": "^18.0.0",
     "react-circular-progressbar": "^2.2.0",
-    "react-dom": "^18.0.0"
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^3.2.7",
